@@ -3,7 +3,9 @@
 Spring AI Agent is an incubating dedicated agentic abstraction for [Spring AI](https://github.com/spring-projects/spring-ai).
 It provides agents that compose other agents, graph-based workflows, execution contexts carrying conversation messages, and cross-cutting features like durability and conversation management.
 
-See [the announcement blog post](https://spring.io/blog/2026/12/03/spring-ai-agent-announcement) for an overview of Spring AI Agent and [DESIGN.md](DESIGN.md) for more detailson the design and of the features supported.
+See [the announcement blog post](https://spring.io/blog/2026/12/03/spring-ai-agent-announcement) for an overview of Spring AI Agent, as well as:
+ - [Inside ModelGraphAgent: your agent as a graph](https://spring.io/blog/2026/12/09/spring-ai-modelgraphagent) blog post
+ - [DESIGN.md](DESIGN.md) for more details on the design and of the features supported.
 
 ## Getting started
 
