@@ -159,83 +159,7 @@ public final class ExecutionPipeline {
 	 * @throws InteractionRequiredException if the body was interrupted
 	 */
 	<H extends AgentHook, O> O withLifecycleHooks(LifecycleHooks<H, O> lifecycle, Supplier<O> body) {
-		Deque<H> started = new ArrayDeque<>();
-		O output;
-		try {
-			for (H hook : hooks(lifecycle.type())) {
-				lifecycle.start().accept(hook);
-				started.add(hook);
-			}
-		}
-		catch (InteractionRequiredException ire) {
-			throw fail(started, lifecycle,
-					lifecycle.errorMapper()
-						.apply(new IllegalStateException(
-								"start() hook threw " + InteractionRequiredException.class.getSimpleName(), ire)));
-		}
-		catch (RuntimeException ex) {
-			throw fail(started, lifecycle, lifecycle.errorMapper().apply(ex));
-		}
-		try {
-			output = body.get();
-		}
-		catch (InteractionRequiredException interruption) {
-			throw interrupt(started, lifecycle, interruption);
-		}
-		catch (RuntimeException ex) {
-			throw fail(started, lifecycle, lifecycle.errorMapper().apply(ex));
-		}
-		try {
-			while (!started.isEmpty()) {
-				lifecycle.end().accept(output, started.poll());
-			}
-		}
-		catch (InteractionRequiredException ire) {
-			throw fail(started, lifecycle,
-					lifecycle.errorMapper()
-						.apply(new IllegalStateException(
-								"end() hook threw " + InteractionRequiredException.class.getSimpleName(), ire)));
-		}
-		catch (RuntimeException ex) {
-			throw fail(started, lifecycle, lifecycle.errorMapper().apply(ex));
-		}
-		return output;
-	}
-
-	private static <H extends AgentHook, O> RuntimeException interrupt(Deque<H> started, LifecycleHooks<H, O> lifecycle,
-			InteractionRequiredException interruption) {
-		try {
-			while (!started.isEmpty()) {
-				lifecycle.interrupt().accept(interruption, started.poll());
-			}
-		}
-		catch (RuntimeException ex) {
-			RuntimeException error = lifecycle.errorMapper().apply(ex);
-			if (error != interruption) {
-				error.addSuppressed(interruption);
-			}
-			return fail(started, lifecycle, error);
-		}
-		return interruption;
-	}
-
-	/**
-	 * Invoke the fail callback on the hooks that are still started, adding the exceptions
-	 * they throw as suppressed to the error, which is returned.
-	 */
-	private static <H extends AgentHook, O> RuntimeException fail(Deque<H> started, LifecycleHooks<H, O> lifecycle,
-			RuntimeException error) {
-		while (!started.isEmpty()) {
-			try {
-				lifecycle.fail().accept(error, started.poll());
-			}
-			catch (RuntimeException ex) {
-				if (ex != error) {
-					error.addSuppressed(ex);
-				}
-			}
-		}
-		return error;
+		return lifecycle.accept(hooks(lifecycle.type()), body);
 	}
 
 	/**
@@ -383,6 +307,88 @@ public final class ExecutionPipeline {
 	record LifecycleHooks<H extends AgentHook, O>(Class<H> type, Consumer<H> start, BiConsumer<O, H> end,
 			BiConsumer<InteractionRequiredException, H> interrupt, BiConsumer<RuntimeException, H> fail,
 			UnaryOperator<RuntimeException> errorMapper) {
+
+		/**
+		 * Execute the body surrounded by the given hooks.
+		 */
+		private O accept(List<H> hooks, Supplier<O> body) {
+			Deque<H> started = new ArrayDeque<>();
+			O output;
+			try {
+				for (H hook : hooks) {
+					this.start.accept(hook);
+					started.add(hook);
+				}
+			}
+			catch (InteractionRequiredException ire) {
+				// IRE should never be thrown by lifecycle hooks, this makes sure it
+				// propagates under a different type so it doesn't trigger a run
+				// interruption
+				throw fail(started, new IllegalStateException(
+						"start() hook threw " + InteractionRequiredException.class.getSimpleName(), ire));
+			}
+			catch (RuntimeException ex) {
+				throw fail(started, ex);
+			}
+			try {
+				output = body.get();
+			}
+			catch (InteractionRequiredException interruption) {
+				throw interrupt(started, interruption);
+			}
+			catch (RuntimeException ex) {
+				throw fail(started, ex);
+			}
+			try {
+				while (!started.isEmpty()) {
+					this.end.accept(output, started.poll());
+				}
+			}
+			catch (InteractionRequiredException ire) {
+				throw fail(started, new IllegalStateException(
+						"end() hook threw " + InteractionRequiredException.class.getSimpleName(), ire));
+			}
+			catch (RuntimeException ex) {
+				throw fail(started, ex);
+			}
+			return output;
+		}
+
+		private RuntimeException interrupt(Deque<H> started, InteractionRequiredException interruption) {
+			try {
+				while (!started.isEmpty()) {
+					this.interrupt.accept(interruption, started.poll());
+				}
+			}
+			catch (RuntimeException ex) {
+				RuntimeException error = fail(started, ex);
+				if (error != interruption) {
+					error.addSuppressed(interruption);
+				}
+				return error;
+			}
+			return interruption;
+		}
+
+		/**
+		 * Map the failure, then invoke the fail callback on the hooks that are still
+		 * started, adding the exceptions they throw as suppressed to the mapped error,
+		 * which is returned.
+		 */
+		private RuntimeException fail(Deque<H> started, RuntimeException failure) {
+			RuntimeException error = this.errorMapper.apply(failure);
+			while (!started.isEmpty()) {
+				try {
+					this.fail.accept(error, started.poll());
+				}
+				catch (RuntimeException ex) {
+					if (ex != error) {
+						error.addSuppressed(ex);
+					}
+				}
+			}
+			return error;
+		}
 
 		/**
 		 * Create a builder.
