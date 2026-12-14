@@ -35,6 +35,7 @@ public class MyGraph {
 		return input.n;
 	}
 
-	public record Input(int n, String text) {}
+	public record Input(int n, String text) {
+	}
 
 }
