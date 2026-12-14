@@ -75,9 +75,9 @@ public final class AgentLifecycle {
 		boolean resuming = context.hasResumeState();
 		LifecycleHooks<AgentLifecycleHook, O> hooks = LifecycleHooks
 			.<AgentLifecycleHook, O>builder(AgentLifecycleHook.class)
-			.onStart(hook -> noInterruption(context, () -> hook.onAgentStart(context)))
-			.onEnd((output, hook) -> noInterruption(context, () -> hook.onAgentCompletion(output, context)))
-			.onInterrupt((ex, hook) -> noInterruption(context, () -> hook.onAgentInterruption(ex, context)))
+			.onStart(hook -> hook.onAgentStart(context))
+			.onEnd((output, hook) -> hook.onAgentCompletion(output, context))
+			.onInterrupt((ex, hook) -> hook.onAgentInterruption(ex, context))
 			.onFail((error, hook) -> hook.onAgentFailure(error, context))
 			.build();
 		O output;

@@ -362,7 +362,7 @@ class AgentLifecycleTests {
 		Throwable thrown = catchThrowable(
 				() -> nested(root(), interrupting, ExecutionContextPropagation.FORKED, context -> "done"));
 
-		assertThat(thrown).isInstanceOf(RunException.class).hasCauseInstanceOf(InteractionRequiredException.class);
+		assertThat(thrown).isInstanceOf(IllegalStateException.class);
 		assertThat(this.log).containsExactly("outer:onAgentStart@inner/", "outer:onAgentFailure@inner/",
 				"AgentFailedEvent@inner/");
 	}

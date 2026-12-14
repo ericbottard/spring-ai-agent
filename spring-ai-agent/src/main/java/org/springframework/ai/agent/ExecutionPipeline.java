@@ -152,8 +152,7 @@ public final class ExecutionPipeline {
 	 * {@link LifecycleHooks}.
 	 * <p>
 	 * An {@link InteractionRequiredException} thrown by the body is an interruption,
-	 * propagated unchanged, so the body must not throw it for anything else, like the
-	 * initialization of the operation. One thrown by a start callback is a failure.
+	 * propagated unchanged. One thrown by a start or end callback is a failure.
 	 * @param lifecycle what to invoke on each hook of its type, and when
 	 * @param body the operation, returning its output
 	 * @return the output of the body
@@ -167,6 +166,12 @@ public final class ExecutionPipeline {
 				lifecycle.start().accept(hook);
 				started.add(hook);
 			}
+		}
+		catch (InteractionRequiredException ire) {
+			throw fail(started, lifecycle,
+					lifecycle.errorMapper()
+						.apply(new IllegalStateException(
+								"start() hook threw " + InteractionRequiredException.class.getSimpleName(), ire)));
 		}
 		catch (RuntimeException ex) {
 			throw fail(started, lifecycle, lifecycle.errorMapper().apply(ex));
@@ -184,6 +189,12 @@ public final class ExecutionPipeline {
 			while (!started.isEmpty()) {
 				lifecycle.end().accept(output, started.poll());
 			}
+		}
+		catch (InteractionRequiredException ire) {
+			throw fail(started, lifecycle,
+					lifecycle.errorMapper()
+						.apply(new IllegalStateException(
+								"end() hook threw " + InteractionRequiredException.class.getSimpleName(), ire)));
 		}
 		catch (RuntimeException ex) {
 			throw fail(started, lifecycle, lifecycle.errorMapper().apply(ex));
