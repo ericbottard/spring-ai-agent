@@ -16,73 +16,17 @@
 
 package org.springframework.ai.agent.chatclient;
 
-import java.util.UUID;
-
-import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import org.springframework.ai.agent.AgentEvent;
 import org.springframework.ai.agent.AgentListener;
-import org.springframework.ai.agent.ExecutionContext;
 import org.springframework.ai.agent.chatclient2.ChatClientAgent2;
-import org.springframework.ai.agent.model.ModelAccessor;
 import org.springframework.ai.agent.test.ScriptedChatModel;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.client.ChatClientRequest;
-import org.springframework.ai.chat.client.ChatClientResponse;
-import org.springframework.ai.chat.client.advisor.api.CallAdvisor;
-import org.springframework.ai.chat.client.advisor.api.CallAdvisorChain;
-import org.springframework.ai.chat.model.ChatResponse;
-import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.function.FunctionToolCallback;
-import org.springframework.ai.tool.method.MethodToolCallback;
 
 public class MyTests {
-
-	static class LoggingAdvisor implements CallAdvisor {
-
-		private final String what;
-
-		LoggingAdvisor(String what) {
-			this.what = what;
-		}
-
-		@Override
-		public ChatClientResponse adviseCall(ChatClientRequest chatClientRequest, CallAdvisorChain callAdvisorChain) {
-			System.out.println(what);
-			return callAdvisorChain.nextCall(chatClientRequest);
-		}
-
-		@Override
-		public String getName() {
-			return UUID.randomUUID().toString();
-		}
-
-		@Override
-		public int getOrder() {
-			return 0;
-		}
-
-	}
-
-	@Test
-	void foo() {
-		ScriptedChatModel chatModel = new ScriptedChatModel().reply("hi");
-		ChatClient chatClient = ChatClient.builder(chatModel).defaultAdvisors(new LoggingAdvisor("static")).build();
-
-		System.out.println(chatClient.prompt("hello").advisors(new LoggingAdvisor("per-call")).call().content());
-		chatModel.reply("hi2");
-		System.out.println(chatClient.prompt("hello").call().content());
-
-		ModelAccessor modelAccessor = new ModelAccessor() {
-			@Override
-			public ChatResponse call(Prompt prompt, ExecutionContext context) {
-				return chatClient.prompt(prompt).call().chatResponse();
-			}
-		};
-
-	}
 
 	@Test
 	void newAgent() {
@@ -95,7 +39,9 @@ public class MyTests {
 			.inputType(String.class)
 			.build();
 
-		ChatClientAgent2 agent = ChatClientAgent2.builder(chatModel)
+		ChatClient chatClient = ChatClient.builder(chatModel).build();
+
+		ChatClientAgent2 agent = ChatClientAgent2.builder(chatClient)
 			.listener(AgentListener.of(AgentEvent.class, System.out::println))
 			.toolCallbacks(search)
 			.build();

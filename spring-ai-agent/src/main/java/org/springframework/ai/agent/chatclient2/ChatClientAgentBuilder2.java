@@ -20,10 +20,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.ai.agent.AbstractAgentBuilder;
-import org.springframework.ai.agent.graph.ModelGraphAgentBuilder;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.DefaultChatClient;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.support.ToolCallbacks;
 import org.springframework.ai.tool.ToolCallback;
+import org.springframework.beans.DirectFieldAccessor;
+import org.springframework.util.Assert;
 
 public class ChatClientAgentBuilder2 extends AbstractAgentBuilder<ChatClientAgentBuilder2> {
 
@@ -31,8 +34,19 @@ public class ChatClientAgentBuilder2 extends AbstractAgentBuilder<ChatClientAgen
 
 	protected final List<ToolCallback> toolCallbacks = new ArrayList<>();
 
-	public ChatClientAgentBuilder2(ChatModel chatModel) {
+	 ChatClientAgentBuilder2(ChatClient chatClient, ChatModel chatModel) {
 		this.chatModel = chatModel;
+	}
+
+	 ChatClientAgentBuilder2(ChatClient chatClient) {
+			this(chatClient, extractChatModel(chatClient));
+	}
+
+	private static ChatModel extractChatModel(ChatClient chatClient) {
+		DirectFieldAccessor dfa = new DirectFieldAccessor(chatClient);
+		Object propertyValue = dfa.getPropertyValue("defaultChatClientRequest.chatModel");
+		Assert.notNull(propertyValue, "unabe to infer ChatModel from provided chatClient, please provide one when creating this builder");
+		return (ChatModel) propertyValue;
 	}
 
 	/**

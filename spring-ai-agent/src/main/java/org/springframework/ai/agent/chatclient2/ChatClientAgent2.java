@@ -18,7 +18,6 @@ package org.springframework.ai.agent.chatclient2;
 
 import java.util.Map;
 
-import io.micrometer.observation.ObservationRegistry;
 import org.jspecify.annotations.Nullable;
 
 import org.springframework.ai.agent.AbstractAgent;
@@ -30,7 +29,6 @@ import org.springframework.ai.agent.model.ModelAccessor;
 import org.springframework.ai.agent.model.SimpleModelAccessor;
 import org.springframework.ai.agent.tools.ToolsContext;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.client.advisor.ToolCallingAdvisor;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.util.Assert;
@@ -76,8 +74,12 @@ public class ChatClientAgent2 extends AbstractAgent<String, String> {
 		return nonNullResult;
 	}
 
-	public static ChatClientAgentBuilder2 builder(ChatModel chatModel) {
-		return new ChatClientAgentBuilder2(chatModel);
+	public static ChatClientAgentBuilder2 builder(ChatClient chatClient, ChatModel chatModel) {
+		return new ChatClientAgentBuilder2(chatClient, chatModel);
+	}
+
+	public static ChatClientAgentBuilder2 builder(ChatClient chatClient) {
+		return new ChatClientAgentBuilder2(chatClient);
 	}
 
 }
