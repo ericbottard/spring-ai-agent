@@ -31,11 +31,9 @@ public class ChatClientAgentBuilder2 extends AbstractAgentBuilder<ChatClientAgen
 
 	protected final List<ToolCallback> toolCallbacks = new ArrayList<>();
 
-
 	public ChatClientAgentBuilder2(ChatModel chatModel) {
 		this.chatModel = chatModel;
 	}
-
 
 	/**
 	 * Variant of {@link #toolCallbacks(List)} with varargs.
@@ -60,10 +58,8 @@ public class ChatClientAgentBuilder2 extends AbstractAgentBuilder<ChatClientAgen
 		return toolCallbacks(ToolCallbacks.from(toolObjects));
 	}
 
-
-
-
 	public ChatClientAgent2 build() {
 		return new ChatClientAgent2(this);
 	}
+
 }

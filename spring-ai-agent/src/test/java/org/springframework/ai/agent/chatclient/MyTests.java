@@ -75,9 +75,6 @@ public class MyTests {
 		chatModel.reply("hi2");
 		System.out.println(chatClient.prompt("hello").call().content());
 
-
-
-
 		ModelAccessor modelAccessor = new ModelAccessor() {
 			@Override
 			public ChatResponse call(Prompt prompt, ExecutionContext context) {
@@ -89,22 +86,19 @@ public class MyTests {
 
 	@Test
 	void newAgent() {
-		ScriptedChatModel chatModel = new ScriptedChatModel()
-				.replyWithToolCall("search", "\"something\"")
-				.replyWithToolCall("search", "\"more\"")
-				.reply("hi")
-				;
+		ScriptedChatModel chatModel = new ScriptedChatModel().replyWithToolCall("search", "\"something\"")
+			.replyWithToolCall("search", "\"more\"")
+			.reply("hi");
 
 		ToolCallback search = FunctionToolCallback.builder("search", (String query) -> "you asked for " + query)
-				.description("Search documents")
-				.inputType(String.class)
-				.build();
-
+			.description("Search documents")
+			.inputType(String.class)
+			.build();
 
 		ChatClientAgent2 agent = ChatClientAgent2.builder(chatModel)
-				.listener(AgentListener.of(AgentEvent.class, System.out::println))
-				.toolCallbacks(search)
-				.build();
+			.listener(AgentListener.of(AgentEvent.class, System.out::println))
+			.toolCallbacks(search)
+			.build();
 
 		var result = agent.result("hello").output();
 

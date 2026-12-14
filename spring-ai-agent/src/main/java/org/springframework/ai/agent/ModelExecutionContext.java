@@ -346,4 +346,7 @@ public final class ModelExecutionContext extends ExecutionContext {
 		return this.toolsContext.getToolCallbacks();
 	}
 
+	public ToolsContext getToolsContext() {
+		return this.toolsContext;
+	}
 }

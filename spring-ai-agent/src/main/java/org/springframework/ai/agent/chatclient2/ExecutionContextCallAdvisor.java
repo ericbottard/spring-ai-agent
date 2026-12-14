@@ -54,12 +54,14 @@ public class ExecutionContextCallAdvisor implements CallAdvisor {
 		}
 		List<Message> msgsFromRequest = chatClientRequest.prompt().getInstructions();
 		int index = msgsFromRequest.lastIndexOf(topOfConversation);
-		this.modelExecutionContext.getConversation().appendMessages(this.modelExecutionContext, msgsFromRequest.subList(index+1, msgsFromRequest.size()));
-
+		this.modelExecutionContext.getConversation()
+			.appendMessages(this.modelExecutionContext, msgsFromRequest.subList(index + 1, msgsFromRequest.size()));
 
 		// Does NOT call the rest of the advisor chain!
 		AssistantMessage assistantMessage = this.modelExecutionContext.call();
-		return ChatClientResponse.builder().chatResponse(ChatResponse.builder().generations(List.of(new Generation(assistantMessage))).build()).build();
+		return ChatClientResponse.builder()
+			.chatResponse(ChatResponse.builder().generations(List.of(new Generation(assistantMessage))).build())
+			.build();
 	}
 
 	@Override
@@ -71,4 +73,5 @@ public class ExecutionContextCallAdvisor implements CallAdvisor {
 	public int getOrder() {
 		return Ordered.LOWEST_PRECEDENCE - 1;
 	}
+
 }
