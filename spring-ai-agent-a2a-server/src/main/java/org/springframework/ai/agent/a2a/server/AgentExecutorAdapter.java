@@ -70,11 +70,15 @@ public class AgentExecutorAdapter implements AgentExecutor {
 	// Runs being driven by an execute() call, so that cancel() can stop them.
 	private final ConcurrentMap<String, ActiveRun> activeRuns = new ConcurrentHashMap<>();
 
+	AgentExecutorAdapter(AgentExecutorAdapterBuilder builder) {
+		this.delegate = builder.delegate;
+	}
+
 	/**
-	 * Create an executor running the given agent.
+	 * Return a builder of executors running the given agent.
 	 */
-	public AgentExecutorAdapter(Agent<List<Part<?>>, List<Artifact>> delegate) {
-		this.delegate = delegate;
+	public static AgentExecutorAdapterBuilder builder(Agent<List<Part<?>>, List<Artifact>> delegate) {
+		return new AgentExecutorAdapterBuilder(delegate);
 	}
 
 	@Override
