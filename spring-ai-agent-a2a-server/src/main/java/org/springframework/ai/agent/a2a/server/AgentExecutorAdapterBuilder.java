@@ -17,11 +17,14 @@
 package org.springframework.ai.agent.a2a.server;
 
 import java.util.List;
+import java.util.function.BiConsumer;
 
+import org.a2aproject.sdk.server.tasks.AgentEmitter;
 import org.a2aproject.sdk.spec.Artifact;
 import org.a2aproject.sdk.spec.Part;
 
 import org.springframework.ai.agent.Agent;
+import org.springframework.ai.agent.AgentEvent;
 import org.springframework.util.Assert;
 
 /**
@@ -31,11 +34,24 @@ import org.springframework.util.Assert;
  */
 public class AgentExecutorAdapterBuilder {
 
-	final Agent<List<Part<?>>, List<Artifact>> delegate;
+	protected final Agent<List<Part<?>>, List<Artifact>> delegate;
+
+	protected BiConsumer<AgentEvent, AgentEmitter> eventsTranslator = (e, em) -> {
+	};
 
 	AgentExecutorAdapterBuilder(Agent<List<Part<?>>, List<Artifact>> delegate) {
 		Assert.notNull(delegate, "delegate must not be null");
 		this.delegate = delegate;
+	}
+
+	/**
+	 * Set how the events of a run are translated to A2A updates, using the emitter of the
+	 * task. This is additive to the minimal lifecycle handling coming by default (end, interruption, etc.)
+	 */
+	public AgentExecutorAdapterBuilder eventsTranslator(BiConsumer<AgentEvent, AgentEmitter> eventsTranslator) {
+		Assert.notNull(eventsTranslator, "eventsTranslator must not be null");
+		this.eventsTranslator = eventsTranslator;
+		return this;
 	}
 
 	/**

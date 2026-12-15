@@ -194,6 +194,19 @@ class AgentExecutorAdapterTests {
 			.withMessageContaining("delegate");
 	}
 
+	@SuppressWarnings("unchecked")
+	private static Agent<List<Part<?>>, List<Artifact>> anyAgent() {
+		return (Agent<List<Part<?>>, List<Artifact>>) java.lang.reflect.Proxy.newProxyInstance(
+				Agent.class.getClassLoader(), new Class<?>[] { Agent.class }, (proxy, method, args) -> null);
+	}
+
+	@Test
+	void builderRequiresAnEventsTranslator() {
+		assertThatIllegalArgumentException()
+			.isThrownBy(() -> AgentExecutorAdapter.builder(anyAgent()).eventsTranslator(null))
+			.withMessageContaining("eventsTranslator");
+	}
+
 	@Test
 	void interruptingTheExecutorThread() throws Exception {
 		CountDownLatch started = new CountDownLatch(1);
