@@ -17,10 +17,13 @@
 package org.springframework.ai.agent.chatclient2;
 
 import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
 
 import org.jspecify.annotations.Nullable;
 
 import org.springframework.ai.agent.AbstractAgent;
+import org.springframework.ai.agent.Agent;
 import org.springframework.ai.agent.ExecutionContext;
 import org.springframework.ai.agent.ExecutionPipeline;
 import org.springframework.ai.agent.ModelExecutionContext;
@@ -29,11 +32,21 @@ import org.springframework.ai.agent.model.ModelAccessor;
 import org.springframework.ai.agent.model.SimpleModelAccessor;
 import org.springframework.ai.agent.tools.ToolsContext;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.ChatClient.CallResponseSpec;
 import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.converter.BeanOutputConverter;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.util.Assert;
 
-public class ChatClientAgent2 extends AbstractAgent<String, String> {
+/**
+ * {@link Agent} backed by a {@link ChatClient}, aiming to replace
+ * {@link org.springframework.ai.agent.chatclient.ChatClientAgent}.
+ *
+ * @param <I> the agent input type
+ * @param <O> the agent output type
+ */
+public class ChatClientAgent2<I, O> extends AbstractAgent<I, O> {
 
 	private final ChatClient chatClient;
 
@@ -43,15 +56,25 @@ public class ChatClientAgent2 extends AbstractAgent<String, String> {
 
 	private final @Nullable String instructions = null;
 
-	protected ChatClientAgent2(ChatClientAgentBuilder2 builder) {
-		super(builder, ParameterizedTypeReference.forType(String.class),
-				ParameterizedTypeReference.forType(String.class));
+	// Not wired yet: the input to prompt conversion and the output type are only stored
+	private final Function<I, Prompt> toPrompt;
+
+	private final Class<O> outputType;
+
+	private final @Nullable BeanOutputConverter<O> converter;
+
+
+	protected ChatClientAgent2(ChatClientAgentBuilder2<I, O> builder) {
+		super(builder, ParameterizedTypeReference.forType(builder.inputType),
+				ParameterizedTypeReference.forType(builder.outputType));
+		this.toPrompt = builder.toPrompt;
+		this.outputType = builder.outputType;
 
 		this.modelAccessor = new SimpleModelAccessor(builder.chatModel);
 		this.toolsContext = new ToolsContext(builder.toolCallbacks);
 
 		this.chatClient = ChatClient.builder(builder.chatModel).build();
-
+		this.converter = String.class.equals(this.outputType) ? null : new BeanOutputConverter<>(this.outputType);
 	}
 
 	@Override
@@ -62,24 +85,37 @@ public class ChatClientAgent2 extends AbstractAgent<String, String> {
 	}
 
 	@Override
-	protected String execute(String input, ExecutionContext context) {
-		String nonNullResult = this.chatClient.prompt(input) //
-			.advisors(new ExecutionContextCallAdvisor((ModelExecutionContext) context),
-					new ToolsContextAdvisor((ModelExecutionContext) context)) //
-			.tools(this.toolsContext.getToolCallbacks())
-			.toolContext(Map.of(ExecutionContext.KEY, context))
-			.call()
-			.content();
-		Assert.notNull(nonNullResult, "boom");
-		return nonNullResult;
+	protected O execute(I input, ExecutionContext context) {
+		Prompt prompt = this.toPrompt.apply(input);
+
+		CallResponseSpec call = this.chatClient.prompt(prompt) //
+				.advisors(new ExecutionContextCallAdvisor((ModelExecutionContext) context),
+						new ToolsContextAdvisor((ModelExecutionContext) context)) //
+				.tools(this.toolsContext.getToolCallbacks())
+				.call();
+
+		if (String.class.equals(this.outputType)) {
+			return (O) Objects.requireNonNull(call.content());
+		} else {
+			Assert.notNull(this.converter, "should not be null by construction");
+			return Objects.requireNonNull(call.responseEntity(this.converter).entity());
+		}
 	}
 
-	public static ChatClientAgentBuilder2 builder(ChatClient chatClient, ChatModel chatModel) {
-		return new ChatClientAgentBuilder2(chatClient, chatModel);
+	public static Agent<String, String> of(ChatClient chatClient) {
+		return builder(chatClient).build();
 	}
 
-	public static ChatClientAgentBuilder2 builder(ChatClient chatClient) {
-		return new ChatClientAgentBuilder2(chatClient);
+	public static <O> Agent<String, O> of(ChatClient chatClient, Class<O> outputType) {
+		return builder(chatClient).outputType(outputType).build();
+	}
+
+	public static ChatClientAgentBuilder2<String, String> builder(ChatClient chatClient, ChatModel chatModel) {
+		return new ChatClientAgentBuilder2<>(chatClient, chatModel);
+	}
+
+	public static ChatClientAgentBuilder2<String, String> builder(ChatClient chatClient) {
+		return new ChatClientAgentBuilder2<>(chatClient);
 	}
 
 }
