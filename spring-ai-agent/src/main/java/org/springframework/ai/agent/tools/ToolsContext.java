@@ -18,7 +18,6 @@ package org.springframework.ai.agent.tools;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 import org.springframework.ai.agent.ExecutionContext;
 import org.springframework.ai.agent.model.ModelAccessor;
@@ -26,7 +25,6 @@ import org.springframework.ai.agent.tools.ToolEvent.ToolCallCompletedEvent;
 import org.springframework.ai.agent.tools.ToolEvent.ToolCallFailedEvent;
 import org.springframework.ai.agent.tools.ToolEvent.ToolCallStartedEvent;
 import org.springframework.ai.chat.messages.AssistantMessage.ToolCall;
-import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.model.tool.ToolCallingChatOptions;
 import org.springframework.ai.tool.ToolCallback;
@@ -98,13 +96,11 @@ public class ToolsContext {
 	/**
 	 * Execute the given tool call through the {@link ToolCallInterceptor}s of the run,
 	 * publishing its {@link ToolEvent events}. The tool is resolved with the name the
-	 * interceptors proceed with, and gets {@code context} from its {@link ToolContext},
-	 * see {@link ExecutionContext#from(Map)}.
+	 * interceptors proceed with.
 	 * <p>
 	 * A {@link ToolExecutionException}, thrown by a tool like a {@code @Tool} method
 	 * failing, is published as a {@link ToolCallFailedEvent}, then turned into the result
-	 * sent to the model, like a {@code ChatClient} does by default, so the model can
-	 * recover. Other exceptions fail the call.
+	 * sent to the model, so the model can recover. Other exceptions fail the call.
 	 * @throws IllegalStateException if no tool has the name the interceptors proceed with
 	 */
 	public ToolResult executeToolCall(ToolCall toolCall, ExecutionContext context) {
@@ -132,7 +128,7 @@ public class ToolsContext {
 		if (tcb == null) {
 			throw new IllegalStateException("Tool Callback could not be resolved: " + name);
 		}
-		return tcb.call(arguments, new ToolContext(Map.of(ExecutionContext.KEY, context)));
+		return tcb.call(arguments);
 	}
 
 	/**

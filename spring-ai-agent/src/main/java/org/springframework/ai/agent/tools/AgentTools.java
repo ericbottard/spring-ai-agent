@@ -68,7 +68,6 @@ public final class AgentTools {
 	 * {@link ExecutionContextPropagation#ISOLATED isolated} propagation under the tool
 	 * name. Otherwise, start a separate top-level run.
 	 * @throws IllegalArgumentException if the agent has no name or description
-	 * @see ExecutionContext#from(java.util.Map)
 	 * @see Agent#nestedResult(Object, ExecutionContext, String,
 	 * ExecutionContextPropagation)
 	 */
@@ -139,9 +138,7 @@ public final class AgentTools {
 		@Override
 		public String call(String toolInput, @Nullable ToolContext toolContext) {
 			I input = readInput(toolInput);
-			ExecutionContext context = (toolContext != null ? ExecutionContext.from(toolContext.getContext()) : null);
-			AgentRunResult<O> result = (context != null ? this.agent.nestedResult(input, context,
-					this.toolDefinition.name(), ExecutionContextPropagation.ISOLATED) : this.agent.result(input));
+			AgentRunResult<O> result = this.agent.result(input);
 			return jsonMapper.writeValueAsString(result.output());
 		}
 

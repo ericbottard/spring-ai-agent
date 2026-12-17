@@ -327,9 +327,7 @@ public final class ModelExecutionContext extends ExecutionContext {
 	/**
 	 * Execute the tool calls requested by the model and return their results, as returned
 	 * by the tools, which typically serialize them as JSON already. The result is not
-	 * appended to the conversation, use {@link #call(Message)} to send it. Tools can get
-	 * this context from their {@link org.springframework.ai.chat.model.ToolContext} with
-	 * {@link ExecutionContext#from(java.util.Map)}.
+	 * appended to the conversation, use {@link #call(Message)} to send it.
 	 */
 	public ToolResponseMessage executeToolCalls(List<ToolCall> toolCalls) {
 		List<ToolResponse> responses = toolCalls.stream()

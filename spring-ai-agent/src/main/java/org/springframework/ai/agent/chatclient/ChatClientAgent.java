@@ -20,7 +20,6 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CancellationException;
 import java.util.function.Function;
@@ -59,9 +58,7 @@ import org.springframework.util.Assert;
  * not configure a memory advisor: the conversation already carries the history.
  *
  * <p>
- * Model and tool calls participate in the execution pipeline. Advisors and tools can
- * obtain the context through {@link ExecutionContext#from(Map)}.
- *
+ * Model and tool calls participate in the execution pipeline.
  * <p>
  * Completed tool rounds notify {@link TurnHook turn hooks} and publish
  * {@link TurnProgressedEvent}. With checkpointing enabled, a resumed turn continues after
@@ -175,12 +172,11 @@ public class ChatClientAgent<I, O> extends AbstractAgent<I, O> {
 		ModelEventsAdvisor modelEventsAdvisor = new ModelEventsAdvisor(context, inputMessages);
 		CheckpointAdvisor checkpointAdvisor = new CheckpointAdvisor(context, TURN);
 		ChatClientRequestSpec request = this.chatClient.prompt(toSend).advisors(advisors -> {
-			advisors.param(ExecutionContext.KEY, context)
-				.advisors(modelEventsAdvisor, new ToolEventsAdvisor(context), checkpointAdvisor);
+			advisors.advisors(modelEventsAdvisor, new ToolEventsAdvisor(context), checkpointAdvisor);
 			if (modelStreaming && this.converter != null) {
 				advisors.advisors(new StructuredOutputStreamAdvisor(this.converter));
 			}
-		}).toolContext(Map.of(ExecutionContext.KEY, context));
+		});
 
 		O output;
 		ChatResponse response;
