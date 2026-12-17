@@ -58,6 +58,7 @@ import org.springframework.util.Assert;
  * @author Eric Bottard
  * @author Christian Tzolov
  */
+@Deprecated
 public class ModelEventsAdvisor implements CallAdvisor, StreamAdvisor {
 
 	/**

@@ -21,7 +21,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.ai.agent.Agent;
 import org.springframework.ai.agent.AgentEvent;
 import org.springframework.ai.agent.AgentListener;
-import org.springframework.ai.agent.chatclient2.ChatClientAgent2;
 import org.springframework.ai.agent.test.ScriptedChatModel;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.tool.ToolCallback;
@@ -42,7 +41,7 @@ public class MyTests {
 
 		ChatClient chatClient = ChatClient.builder(chatModel).build();
 
-		Agent<String, String> agent = ChatClientAgent2.builder(chatClient)
+		Agent<String, String> agent = ChatClientAgent.builder(chatClient)
 			.listener(AgentListener.of(AgentEvent.class, System.out::println))
 			.toolCallbacks(search)
 			.build();

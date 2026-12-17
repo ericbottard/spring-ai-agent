@@ -45,6 +45,7 @@ import org.springframework.ai.tool.ToolCallback;
  * @author Eric Bottard
  * @author Christian Tzolov
  */
+@Deprecated
 public class ToolEventsAdvisor implements CallAdvisor, StreamAdvisor {
 
 	/**

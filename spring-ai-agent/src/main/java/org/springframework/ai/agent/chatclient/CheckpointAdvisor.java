@@ -53,6 +53,7 @@ import org.springframework.ai.model.tool.ToolExecutionResult;
  * @author Eric Bottard
  * @author Christian Tzolov
  */
+@Deprecated
 class CheckpointAdvisor implements CallAdvisor, StreamAdvisor {
 
 	/**

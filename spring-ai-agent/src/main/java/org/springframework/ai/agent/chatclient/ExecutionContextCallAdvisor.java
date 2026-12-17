@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package org.springframework.ai.agent.chatclient2;
+package org.springframework.ai.agent.chatclient;
 
 import java.util.List;
 

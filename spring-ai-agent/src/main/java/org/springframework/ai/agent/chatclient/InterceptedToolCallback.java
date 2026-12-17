@@ -38,6 +38,7 @@ import org.springframework.ai.tool.metadata.ToolMetadata;
  * @author Eric Bottard
  * @author Christian Tzolov
  */
+@Deprecated
 final class InterceptedToolCallback implements ToolCallback {
 
 	private final ToolCallback delegate;
